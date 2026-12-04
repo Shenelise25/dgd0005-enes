@@ -1,6 +1,6 @@
 # Homework 5 — Week 09 · Your Star, on Epic's Road
 
-Everything is on the `p2p` branch. My game is still a star: one host in the middle, guests around it. I only changed the road to FishyEOS. The old version is still on `main`.
+Everything is on the `p2p` branch. My game is still a star: one host in the middle, guests around it. I only changed the road to FishyEOS. The old Tugboat/Relay version is in the commits before `Homework 5: start`.
 
 ## Step 1 — A product at Epic
 
@@ -28,9 +28,9 @@ I added `_myId`, `_hostId`, `HostP2P` and `JoinP2P` to `ConnectionHud`. When the
 |---|---|---|
 | Host P2P, partner joins | `MY ID: 0002badc…` shows, I sent it to my partner. Then `Clients: 2` and `Client 1 joined: RIGHT` | Pasted my id, clicked Join P2P. `Client: Started`, `my id = 1`, `You: RIGHT` |
 | Play | Ball and both paddles move, score went to `LEFT 4 : 0`, RTT 33 ms | Same game on their screen, `LEFT 4 : 1` and later `LEFT 8 : 1`, RTT 67–93 ms |
-| Stop Host | TODO | TODO |
+| Stop Host | In the middle of a rally I clicked Stop (my HUD shows Stop Server, because FishyEOS reports the host client as `Stopped`). `[Server] Stopped`, back to the buttons | `[ClientPeer] Connection to server closed.`, `[Client] Stopped`, the game is gone and the HUD is back to Host P2P / Join P2P |
 
-Screenshots: [host](evidence/host.webp), [partner](evidence/partner.jpg), [partner at 8 : 1](evidence/partner-8-1.jpg)
+Screenshots: [host](evidence/host.webp), [partner](evidence/partner.jpg), [partner at 8 : 1](evidence/partner-8-1.jpg), [partner after Stop Host](evidence/partner-host-left.jpg)
 
 1. My partner didn't type an IP, they just pasted my 32-character id.
 2. It's a star, because the guest only talks to the host, so when the host leaves the game is gone for the guest too.
@@ -40,10 +40,12 @@ Screenshots: [host](evidence/host.webp), [partner](evidence/partner.jpg), [partn
 
 | SETTING | HOST CONSOLE SAYS | GUEST RTT |
 |---|---|---|
-| `AllowRelays` (default) | TODO | 67–93 ms |
-| `ForceRelays` | TODO | TODO ms |
+| `AllowRelays` (default) | `[P2P] 000234a2…: DirectConnection` | 67–93 ms |
+| `ForceRelays` | `[P2P] 000234a2…: RelayedConnection` | 147 ms |
 
-1. TODO: direct was faster, because the packets go straight to my PC and don't go around through Epic's relay.
+Screenshots: [host console, direct](evidence/host-console-direct.webp), [host, force relay](evidence/host-forcerelay.webp), [partner, force relay](evidence/partner-forcerelay.jpg)
+
+1. Direct was faster (67–93 ms vs 147 ms), because the packets go straight to my PC and don't go around through Epic's relay.
 2. With a direct line my partner can see my IP address, the relay hides it.
 3. For strangers I would pick `ForceRelays`, so nobody sees my IP.
 
