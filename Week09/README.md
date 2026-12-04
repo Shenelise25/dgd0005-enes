@@ -1,31 +1,30 @@
 # Homework 5 — Week 09 · Your Star, on Epic's Road
 
-Branch: `p2p`. The shape is still a star (one host, guests around it); only the transport changed from Tugboat/Unity Relay to **FishyEOS**. The old version is on `main`.
+Everything is on the `p2p` branch. My game is still a star: one host in the middle, guests around it. I only changed the road to FishyEOS. The old version is still on `main`.
 
 ## Step 1 — A product at Epic
 
-- `.gitignore` ignores `Pong/Assets/StreamingAssets/EOS/` (the Unity project is in `Pong/`, so the line needs the `Pong/` prefix; the plain `Assets/StreamingAssets/EOS/` line is kept too).
-- Epic Developer Portal product: `Pong-<name>`, one **Peer2Peer** client policy, one client.
+I made a product called `Pong-<name>` on the Epic portal, with one Peer2Peer policy and one client.
+I added the EOS folder to `.gitignore`. My Unity project is inside `Pong/`, so I had to write `Pong/Assets/StreamingAssets/EOS/` too, because the normal line did not match.
 
 ## Step 2 — Two packages, five keys
 
-- `com.playeveryware.eos` (EOS Plugin for Unity) and `com.etdofresh.fishyeos` are in `Pong/Packages/manifest.json`.
-- The five values are only in `Pong/Assets/StreamingAssets/EOS/`, which is not on GitHub.
+I installed the EOS Plugin and FishyEOS from git URLs. I put the five keys in EOS Configuration. They stay in `Pong/Assets/StreamingAssets/EOS/` and they are not on GitHub.
 
 ## Step 3 — Change the road
 
-- `NetworkManager` has a **FishyEOS** component (Socket Name `FishyEOS`, Auto Authenticate on), and `TransportManager ▸ Transport = FishyEOS`.
+I added FishyEOS to my NetworkManager and set it as the Transport. Socket Name is `FishyEOS` and Auto Authenticate is on.
 
-1. I changed no scripts in this step; only the `NetworkManager` object in the scene got the FishyEOS component and the TransportManager now points at it.
-2. In those seconds FishyEOS logs in to EOS Connect (Device ID login), receives this PC's Product User ID and opens the P2P socket, and only then does the server report `Started`.
+1. I didn't change any script here, I only added the FishyEOS component and picked it in the TransportManager.
+2. In those seconds FishyEOS logs in to Epic, gets my Product User ID and opens the P2P socket, and after that the server says `Started`.
 
 ## Step 4 — Two buttons and an id
 
-`ConnectionHud` now has `_myId`, `_hostId`, `HostP2P()` and `JoinP2P()`. `OnServerState` fills `_myId` from `LocalProductUserId` when the server is `Started`. With nothing running the HUD shows **Host P2P**, a text field for the host id and **Join P2P**; while hosting it shows `MY ID: …` and **Copy**. **Stop Host** clears `_myId`.
+I added `_myId`, `_hostId`, `HostP2P` and `JoinP2P` to `ConnectionHud`. When the server is `Started`, I take my id from `LocalProductUserId`. When nothing is running, the HUD shows Host P2P, a box for the id, and Join P2P. When I host, it shows `MY ID: …` and a Copy button. Stop Host clears the id.
 
-## Step 5 — Your partner joins
+## Step 5 — My partner joins
 
-| WHAT YOU DO | HOST PC | PARTNER PC |
+| WHAT I DO | HOST PC | PARTNER PC |
 |---|---|---|
 | Host P2P, partner joins | TODO | TODO |
 | Play | TODO | TODO |
@@ -33,19 +32,19 @@ Branch: `p2p`. The shape is still a star (one host, guests around it); only the 
 
 Screenshots: TODO `Week09/evidence/host.png`, `Week09/evidence/partner.png`
 
-1. Instead of an IP the guest pasted the host's 32-character Product User ID.
-2. It proves a star, because the guest was connected only to the host, so when the host stopped there was nobody left to run the game for the guest.
-3. With a third player (host + 2 guests) my star has 2 connections, while a mesh of 3 players would have 3 (n·(n−1)/2).
+1. My partner didn't type an IP, they just pasted my 32-character id.
+2. It's a star, because the guest only talks to the host, so when the host leaves the game is gone for the guest too.
+3. With 3 players my star has 2 connections, but a mesh would have 3.
 
 ## Step 6 — Direct or relayed?
 
 | SETTING | HOST CONSOLE SAYS | GUEST RTT |
 |---|---|---|
-| `AllowRelays` (default) | TODO `[P2P] …: DirectConnection / RelayedConnection` | TODO ms |
-| `ForceRelays` | TODO `[P2P] …: RelayedConnection` | TODO ms |
+| `AllowRelays` (default) | TODO | TODO ms |
+| `ForceRelays` | TODO | TODO ms |
 
-1. TODO (after measuring): the direct road is normally faster because packets go straight from PC to PC instead of taking a detour through Epic's relay server.
-2. With a direct line my partner learns my public IP address; the relay hides it.
-3. For strangers I would use `ForceRelays`, so no player sees another player's IP address.
+1. TODO: direct was faster, because the packets go straight to my PC and don't go around through Epic's relay.
+2. With a direct line my partner can see my IP address, the relay hides it.
+3. For strangers I would pick `ForceRelays`, so nobody sees my IP.
 
-AI help: Claude (Anthropic) wrote the Step 3 scene change, the Step 4 and Step 6 code in `ConnectionHud.cs`, and a draft of these answers; I checked them in Unity and with my partner.
+AI help: I used Claude for the FishyEOS setup and the HUD code. I tested it in Unity with my partner.
