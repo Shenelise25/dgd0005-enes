@@ -9,7 +9,7 @@ I added the EOS folder to `.gitignore`. My Unity project is inside `Pong/`, so I
 
 ## Step 2 — Two packages, five keys
 
-I installed the EOS Plugin and FishyEOS from git URLs. I put the five keys in EOS Configuration. They stay in `Pong/Assets/StreamingAssets/EOS/` and they are not on GitHub.
+I installed the EOS Plugin and FishyEOS from git URLs. The newest EOS Plugin (6.3.x) gave a red error inside FishyEOS (`LoginCredentialType` has no `Password`), so I used EOS Plugin `#v6.2.0`. I put the five keys in EOS Configuration. They stay in `Pong/Assets/StreamingAssets/EOS/` and they are not on GitHub.
 
 ## Step 3 — Change the road
 
