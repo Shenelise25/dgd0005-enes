@@ -6,6 +6,7 @@ using FishNet;
 using FishNet.Managing;
 using FishNet.Transporting;
 using FishNet.Transporting.UTP;
+using FishNet.Transporting.FishyEOSPlugin;
 using FishNet.Managing.Statistic;
 using FishNet.Editing.NetworkProfiler;
 using UnityEngine;
@@ -20,6 +21,8 @@ public class ConnectionHud : MonoBehaviour
     private string _joinCode = "";
     private string _relayCode = "";
     private bool _relayBusy;
+    private string _myId = "";
+    private string _hostId = "";
     private double serverIn, serverOut, clientIn, clientOut;
     private string rates = "Waiting for traffic";
     private float sampleStart;
@@ -36,6 +39,28 @@ public class ConnectionHud : MonoBehaviour
         manager = InstanceFinder.NetworkManager;
         sampleStart = Time.unscaledTime;
         if (manager.StatisticsManager.TryGetNetworkTrafficStatistics(out traffic)) traffic.OnNetworkTraffic += Traffic;
+        manager.ServerManager.OnServerConnectionState += OnServerState;
+    }
+    private void OnServerState(ServerConnectionStateArgs args)
+    {
+        if (args.ConnectionState != LocalConnectionState.Started) return;
+        // The Product User ID exists only after FishyEOS has logged in, so read it here, not earlier.
+        var eos = manager.TransportManager.GetTransport<FishyEOS>();
+        if (eos == null) return;
+        _myId = eos.LocalProductUserId;
+        Debug.Log("[P2P] My id: " + _myId);
+    }
+    private void HostP2P()
+    {
+        manager.ServerManager.StartConnection();
+        manager.ClientManager.StartConnection();
+    }
+    private void JoinP2P()
+    {
+        var eos = manager.TransportManager.GetTransport<FishyEOS>();
+        if (eos == null) { Flash("Select FishyEOS on the TransportManager."); return; }
+        eos.RemoteProductUserId = _hostId.Trim();
+        manager.ClientManager.StartConnection();
     }
     private void LateUpdate()
     {
@@ -113,7 +138,7 @@ public class ConnectionHud : MonoBehaviour
     {
         if (manager == null) return;
         GUILayout.BeginArea(new Rect(12,12,330,Screen.height-24), GUI.skin.box);
-        GUILayout.Label("PONG | DGD0005 Week 06");
+        GUILayout.Label("PONG | DGD0005 Week 09");
         address = GUILayout.TextField(address);
         var transport = manager.TransportManager.Transport;
         LocalConnectionState serverState = transport.GetConnectionState(true);
@@ -138,6 +163,7 @@ public class ConnectionHud : MonoBehaviour
             manager.ClientManager.StopConnection();
             manager.ServerManager.StopConnection(true);
             _relayCode = "";
+            _myId = "";
         }
         GUILayout.EndHorizontal();
         if (clientState == LocalConnectionState.Stopped && GUILayout.Button("Start Client"))
@@ -149,6 +175,14 @@ public class ConnectionHud : MonoBehaviour
             if (GUILayout.Button("Host via Relay")) HostViaRelay();
             _joinCode = GUILayout.TextField(_joinCode,6).ToUpperInvariant();
             if (GUILayout.Button("Join via Relay")) JoinViaRelay();
+            if (GUILayout.Button("Host P2P")) HostP2P();
+            _hostId = GUILayout.TextField(_hostId, 64);
+            if (GUILayout.Button("Join P2P")) JoinP2P();
+        }
+        if (serverState == LocalConnectionState.Started && !string.IsNullOrEmpty(_myId))
+        {
+            GUILayout.Label("MY ID: " + _myId);
+            if (GUILayout.Button("Copy")) GUIUtility.systemCopyBuffer = _myId;
         }
         GUI.enabled = true;
         if (_relayBusy) GUILayout.Label("Connecting to Relay...");
@@ -169,5 +203,10 @@ public class ConnectionHud : MonoBehaviour
         foreach (var flash in flashes) GUILayout.Label(flash.text);
         GUILayout.EndArea();
     }
-    private void OnDestroy() { if (traffic != null) traffic.OnNetworkTraffic -= Traffic; flashes.Clear(); }
+    private void OnDestroy()
+    {
+        if (traffic != null) traffic.OnNetworkTraffic -= Traffic;
+        if (manager != null) manager.ServerManager.OnServerConnectionState -= OnServerState;
+        flashes.Clear();
+    }
 }
