@@ -26,11 +26,11 @@ I added `_myId`, `_hostId`, `HostP2P` and `JoinP2P` to `ConnectionHud`. When the
 
 | WHAT I DO | HOST PC | PARTNER PC |
 |---|---|---|
-| Host P2P, partner joins | TODO | TODO |
-| Play | TODO | TODO |
+| Host P2P, partner joins | `MY ID: 0002badc…` shows, I sent it to my partner. Then `Clients: 2` and `Client 1 joined: RIGHT` | Pasted my id, clicked Join P2P. `Client: Started`, `my id = 1`, `You: RIGHT` |
+| Play | Ball and both paddles move, score went to `LEFT 4 : 0`, RTT 33 ms | Same game on their screen, `LEFT 4 : 1` and later `LEFT 8 : 1`, RTT 67–93 ms |
 | Stop Host | TODO | TODO |
 
-Screenshots: TODO `Week09/evidence/host.png`, `Week09/evidence/partner.png`
+Screenshots: [host](evidence/host.webp), [partner](evidence/partner.jpg), [partner at 8 : 1](evidence/partner-8-1.jpg)
 
 1. My partner didn't type an IP, they just pasted my 32-character id.
 2. It's a star, because the guest only talks to the host, so when the host leaves the game is gone for the guest too.
@@ -40,7 +40,7 @@ Screenshots: TODO `Week09/evidence/host.png`, `Week09/evidence/partner.png`
 
 | SETTING | HOST CONSOLE SAYS | GUEST RTT |
 |---|---|---|
-| `AllowRelays` (default) | TODO | TODO ms |
+| `AllowRelays` (default) | TODO | 67–93 ms |
 | `ForceRelays` | TODO | TODO ms |
 
 1. TODO: direct was faster, because the packets go straight to my PC and don't go around through Epic's relay.
