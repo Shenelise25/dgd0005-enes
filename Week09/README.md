@@ -43,7 +43,7 @@ Screenshots: [host](evidence/host.webp), [partner](evidence/partner.jpg), [partn
 | `AllowRelays` (default) | `[P2P] 000234a2…: DirectConnection` | 67–93 ms |
 | `ForceRelays` | `[P2P] 000234a2…: RelayedConnection` | 147 ms |
 
-Screenshots: [host console, direct](evidence/host-console-direct.webp), [host, force relay](evidence/host-forcerelay.webp), [partner, force relay](evidence/partner-forcerelay.jpg)
+Screenshots: [host, force relay, partner joined](evidence/host-forcerelay-joined.webp), [host, force relay](evidence/host-forcerelay.webp), [partner, force relay](evidence/partner-forcerelay.jpg)
 
 1. Direct was faster (67–93 ms vs 147 ms), because the packets go straight to my PC and don't go around through Epic's relay.
 2. With a direct line my partner can see my IP address, the relay hides it.
