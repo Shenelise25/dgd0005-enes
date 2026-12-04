@@ -7,6 +7,8 @@ using FishNet.Managing;
 using FishNet.Transporting;
 using FishNet.Transporting.UTP;
 using FishNet.Transporting.FishyEOSPlugin;
+using Epic.OnlineServices.P2P;
+using EOSUtil = FishNet.Plugins.FishyEOS.Util.EOS;
 using FishNet.Managing.Statistic;
 using FishNet.Editing.NetworkProfiler;
 using UnityEngine;
@@ -23,6 +25,8 @@ public class ConnectionHud : MonoBehaviour
     private bool _relayBusy;
     private string _myId = "";
     private string _hostId = "";
+    private bool _forceRelay;
+    private ulong _peerNotify;
     private double serverIn, serverOut, clientIn, clientOut;
     private string rates = "Waiting for traffic";
     private float sampleStart;
@@ -49,9 +53,32 @@ public class ConnectionHud : MonoBehaviour
         if (eos == null) return;
         _myId = eos.LocalProductUserId;
         Debug.Log("[P2P] My id: " + _myId);
+        WatchConnections();
+    }
+    private void WatchConnections()
+    {
+        var p2p = EOSUtil.GetPlatformInterface()?.GetP2PInterface();
+        if (p2p == null || _peerNotify != 0) return;
+        var options = new AddNotifyPeerConnectionEstablishedOptions
+        {
+            LocalUserId = EOSUtil.LocalProductUserId,
+            SocketId = new SocketId { SocketName = manager.TransportManager.GetTransport<FishyEOS>().SocketName }
+        };
+        _peerNotify = p2p.AddNotifyPeerConnectionEstablished(ref options, null, OnPeer);
+    }
+    private void OnPeer(ref OnPeerConnectionEstablishedInfo info)
+    {
+        Debug.Log($"[P2P] {info.RemoteUserId}: {info.NetworkType}");
+    }
+    private void SetRelay()
+    {
+        // Must run before the connection starts; changing it mid-game has no effect.
+        var options = new SetRelayControlOptions { RelayControl = _forceRelay ? RelayControl.ForceRelays : RelayControl.AllowRelays };
+        EOSUtil.GetPlatformInterface()?.GetP2PInterface()?.SetRelayControl(ref options);
     }
     private void HostP2P()
     {
+        SetRelay();
         manager.ServerManager.StartConnection();
         manager.ClientManager.StartConnection();
     }
@@ -59,6 +86,7 @@ public class ConnectionHud : MonoBehaviour
     {
         var eos = manager.TransportManager.GetTransport<FishyEOS>();
         if (eos == null) { Flash("Select FishyEOS on the TransportManager."); return; }
+        SetRelay();
         eos.RemoteProductUserId = _hostId.Trim();
         manager.ClientManager.StartConnection();
     }
@@ -178,6 +206,7 @@ public class ConnectionHud : MonoBehaviour
             if (GUILayout.Button("Host P2P")) HostP2P();
             _hostId = GUILayout.TextField(_hostId, 64);
             if (GUILayout.Button("Join P2P")) JoinP2P();
+            _forceRelay = GUILayout.Toggle(_forceRelay, "Force relay");
         }
         if (serverState == LocalConnectionState.Started && !string.IsNullOrEmpty(_myId))
         {
@@ -207,6 +236,7 @@ public class ConnectionHud : MonoBehaviour
     {
         if (traffic != null) traffic.OnNetworkTraffic -= Traffic;
         if (manager != null) manager.ServerManager.OnServerConnectionState -= OnServerState;
+        if (_peerNotify != 0) EOSUtil.GetCachedP2PInterface()?.RemoveNotifyPeerConnectionEstablished(_peerNotify);
         flashes.Clear();
     }
 }
