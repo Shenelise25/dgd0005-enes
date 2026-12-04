@@ -14,3 +14,7 @@
 *.user
 *.log
 .DS_Store
+
+# EOS keys (Homework 5): never on GitHub. The Unity project lives in Pong/.
+Assets/StreamingAssets/EOS/
+Pong/Assets/StreamingAssets/EOS/

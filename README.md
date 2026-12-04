@@ -1,5 +1,9 @@
 # DGD0005 - Enes - Pong
 
+## Homework 5 — Week 09
+
+On branch `p2p` the star now runs over **FishyEOS** (Epic Online Services): **Host P2P** shows a 32-character id, the guest pastes it and clicks **Join P2P**. Answers and evidence: [Week09/README.md](Week09/README.md).
+
 ## Homework 3 — Week 06
 
 I added listen-host controls, the G score-edit experiment, host teleport testing, a one-second per-player serve limit with targeted refusal, and Unity Relay host/join buttons. The project uses UnityTransport on port 7770; the previous Week05 host and disconnect fixes are included.
